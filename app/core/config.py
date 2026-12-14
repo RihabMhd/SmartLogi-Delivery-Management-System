@@ -1,9 +1,21 @@
-import os
-from dotenv import load_dotenv
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-load_dotenv()
-
-DB_URL = (
-    f"postgresql://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}"
-    f"@{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
-)
+class Settings(BaseSettings) : 
+    DB_HOST: str = "localhost"
+    DB_PORT: int = 5432
+    DB_NAME: str = "smartlogi"
+    DB_USER: str = "postgres"
+    DB_PASSWORD: str
+    APP_ENV: str = "dev"
+    LOG_LEVEL: str = "INFO"
+    
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    
+    @property
+    def database_url(self) -> str:
+        return (
+            f"postgresql+psycopg2://{self.DB_USER}:{self.DB_PASSWORD}"
+            f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
+        )
+        
+settings = Settings()

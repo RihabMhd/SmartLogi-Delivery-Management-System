@@ -9,6 +9,7 @@ class Settings(BaseSettings) :
     APP_ENV: str = "dev"
     LOG_LEVEL: str = "INFO"
     
+    #load variables from .env and ignore any extra ones not declared here
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     
     @property

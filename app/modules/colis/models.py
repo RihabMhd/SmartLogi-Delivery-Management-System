@@ -11,11 +11,14 @@ class Colis(Base):
     numero_suivi = Column(String(30), nullable=False, unique=True)
     description = Column(Text)
     poids = Column(Float, nullable=False)
+    # Enum columns: only the values defined in enums.py are allowed
     statut = Column(Enum(StatutColis), nullable=False, default=StatutColis.CREE)
     priorite = Column(Enum(PrioriteColis), nullable=False, default=PrioriteColis.NORMALE)
     ville_destination = Column(String(100), nullable=False)
+    # Filled by the database with the current time on insert
     date_creation = Column(DateTime, server_default=func.now(), nullable=False)
     chemin_preuve_livraison = Column(String(255), nullable=True)
+    # Foreign keys: link each parcel to its sender, recipient, zone and driver
     id_client_expediteur = Column(Integer, ForeignKey("clients_expediteurs.id"), nullable=False)
     id_destinataire = Column(Integer, ForeignKey("destinataires.id"), nullable=False)
     id_zone = Column(Integer, ForeignKey("zones.id"), nullable=False)
@@ -25,6 +28,7 @@ class Colis(Base):
     destinataire = relationship("Destinataire", back_populates="colis")
     zone = relationship("Zone", back_populates="colis")
     livreur = relationship("Livreur", back_populates="colis")
+    # One parcel has many history rows; deleting the parcel deletes its history
     historique = relationship("HistoriqueLivraison", back_populates="colis",
                               cascade="all, delete-orphan")
 

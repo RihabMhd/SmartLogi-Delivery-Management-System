@@ -3,20 +3,19 @@ from fastapi import APIRouter, Depends, Query, status
 from app.modules.zones.dependencies import get_zone_service
 from app.modules.zones.schemas import ZoneCreate, ZoneRead, ZoneUpdate
 from app.modules.zones.service import ZoneService
+from app.core.pagination import Page, PaginationParams, creer_page
 
 router = APIRouter(prefix="/zones", tags=["Zones"])
 
 
-@router.get("")
+@router.get("", response_model=Page[ZoneRead])
 def lister_zones(
     q: str | None = Query(None, description="Mot-clé (nom ou code postal)"),
-    page: int = Query(1, ge=1),
-    size: int = Query(10, ge=1, le=100),
-    sort: str = Query("id"),
+    params: PaginationParams = Depends(),
     service: ZoneService = Depends(get_zone_service),
 ):
-    items, total = service.lister(q, page, size, sort)
-    return {"items": items, "total": total, "page": page, "size": size}
+    items, total = service.lister(q, params.page, params.size, params.sort)
+    return creer_page(items, total, params)
 
 
 @router.get("/{zone_id}", response_model=ZoneRead)

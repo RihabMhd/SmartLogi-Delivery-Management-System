@@ -3,6 +3,12 @@ from app.modules.zones.models import Zone
 from sqlalchemy.orm import Session
 from sqlalchemy import select, or_, func
 
+COLONNES_TRI = {
+    "id": Zone.id,
+    "nom": Zone.nom,
+    "code_postal": Zone.code_postal,
+}
+
 class SqlAlchemyZoneRepository(ZoneRepository):
     def __init__(self, db: Session):
         self.db = db
@@ -13,8 +19,7 @@ class SqlAlchemyZoneRepository(ZoneRepository):
             motif = f"%{q}%"
             requete = requete.where(or_(Zone.nom.ilike(motif), Zone.code_postal.ilike(motif)))
         total = self.db.scalar(select(func.count()).select_from(requete.subquery()))
-        colonne = getattr(Zone, sort, Zone.id)
-        requete = requete.order_by(colonne)
+        requete = requete.order_by(COLONNES_TRI.get(sort, Zone.id))
         requete = requete.offset((page - 1) * size).limit(size)
         zones = list(self.db.scalars(requete).all())
         return zones, total

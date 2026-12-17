@@ -4,14 +4,14 @@ from app.core.exception_handlers import register_exception_handlers
 import app.models  
 from app.modules.zones.router import router as zones_router
 from app.modules.clients.router import router as clients_router
-
+from app.modules.destinataires.router import router as destinataires_router
 
 setup_logging()
 app = FastAPI(title="SmartLogi DMS")
 register_exception_handlers(app)
 app.include_router(zones_router)
 app.include_router(clients_router)
-
+app.include_router(destinataires_router)
 @app.get("/")
 def root():
     return {"message": "SmartLogi API is running"}

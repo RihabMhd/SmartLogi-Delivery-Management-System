@@ -1,0 +1,64 @@
+import uuid
+from datetime import datetime
+
+from app.modules.clients.service import ClientService
+from app.modules.colis import mapper
+from app.modules.colis.enums import StatutColis
+from app.modules.colis.exceptions import ColisIntrouvable
+from app.modules.colis.models import Colis, HistoriqueLivraison
+from app.modules.colis.repository import ColisRepository
+from app.modules.colis.schemas import ColisCreate, ColisRead, HistoriqueRead
+from app.modules.colis.service import ColisService
+from app.modules.destinataires.service import DestinataireService
+from app.modules.zones.service import ZoneService
+
+
+class ColisServiceImpl(ColisService):
+    def __init__(
+        self,
+        repo: ColisRepository,
+        client_service: ClientService,
+        destinataire_service: DestinataireService,
+        zone_service: ZoneService,
+    ):
+        self.repo = repo
+        self.client_service = client_service
+        self.destinataire_service = destinataire_service
+        self.zone_service = zone_service
+
+    def _recuperer(self, colis_id: int) -> Colis:
+        colis = self.repo.chercher_par_id(colis_id)
+        if colis is None:
+            raise ColisIntrouvable(colis_id)
+        return colis
+
+    def _ajouter_historique(self, colis: Colis, statut: StatutColis, commentaire: str | None = None) -> None:
+        # n'écrit qu'une ligne : le commit est fait par l'opération appelante
+        self.repo.ajouter_historique(
+            HistoriqueLivraison(id_colis=colis.id, statut=statut, commentaire=commentaire)
+        )
+
+    @staticmethod
+    def _generer_numero_suivi() -> str:
+        return f"SL-{datetime.now():%Y%m%d}-{uuid.uuid4().hex[:8].upper()}"
+
+    def creer(self, data: ColisCreate) -> ColisRead:
+        # les 3 vérifications lèvent un 404 si l'élément n'existe pas
+        self.client_service.obtenir(data.id_client_expediteur)
+        self.destinataire_service.obtenir(data.id_destinataire)
+        self.zone_service.obtenir(data.id_zone)
+        try:
+            colis = self.repo.ajouter(mapper.to_model(data, self._generer_numero_suivi()))
+            self._ajouter_historique(colis, StatutColis.CREE, "Colis créé")
+            self.repo.commit()  # un seul commit pour tout
+        except Exception:
+            self.repo.rollback()
+            raise
+        return mapper.to_read(colis)
+
+    def obtenir(self, colis_id: int) -> ColisRead:
+        return mapper.to_read(self._recuperer(colis_id))
+
+    def historique(self, colis_id: int) -> list[HistoriqueRead]:
+        self._recuperer(colis_id)
+        return mapper.historique_to_read_list(self.repo.lister_historique(colis_id))

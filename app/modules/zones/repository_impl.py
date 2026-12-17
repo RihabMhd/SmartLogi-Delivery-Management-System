@@ -1,7 +1,6 @@
 from app.modules.zones.repository import ZoneRepository
 from app.modules.zones.models import Zone
 from sqlalchemy.orm import Session
-from sqlalchemy import select
 from sqlalchemy import select, or_, func
 
 class SqlAlchemyZoneRepository(ZoneRepository):

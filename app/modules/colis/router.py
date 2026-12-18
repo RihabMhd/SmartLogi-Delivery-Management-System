@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Path, status
 
 from app.modules.colis.dependencies import get_colis_service
-from app.modules.colis.schemas import ColisCreate, ColisRead, HistoriqueRead
+from app.modules.colis.schemas import ColisAffecter, ColisCreate, ColisRead, HistoriqueRead
 from app.modules.colis.service import ColisService
 
 router = APIRouter(prefix="/colis", tags=["Colis"])
@@ -21,3 +21,7 @@ def obtenir_colis(colis_id: int = ID, service: ColisService = Depends(get_colis_
 @router.get("/{colis_id}/historique", response_model=list[HistoriqueRead])
 def historique_colis(colis_id: int = ID, service: ColisService = Depends(get_colis_service)):
     return service.historique(colis_id)
+
+@router.patch("/{colis_id}/affecter", response_model=ColisRead)
+def affecter_colis(data: ColisAffecter, colis_id: int = ID, service: ColisService = Depends(get_colis_service)):
+    return service.affecter(colis_id, data.id_livreur)

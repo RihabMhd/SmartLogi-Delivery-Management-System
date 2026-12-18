@@ -38,3 +38,6 @@ class HistoriqueRead(BaseModel):
     date_changement: datetime
     commentaire: str | None
     model_config = ConfigDict(from_attributes=True)
+    
+class ColisAffecter(BaseModel):
+    id_livreur: int = Field(..., ge=1, le=2_147_483_647)

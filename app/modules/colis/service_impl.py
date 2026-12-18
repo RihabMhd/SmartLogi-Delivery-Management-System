@@ -11,7 +11,9 @@ from app.modules.colis.schemas import ColisCreate, ColisRead, HistoriqueRead
 from app.modules.colis.service import ColisService
 from app.modules.destinataires.service import DestinataireService
 from app.modules.zones.service import ZoneService
+from app.modules.livreurs.service import LivreurService, AffectationImpossible
 
+STATUTS_AFFECTABLES = {StatutColis.CREE, StatutColis.COLLECTE, StatutColis.ENSTOCK}
 
 class ColisServiceImpl(ColisService):
     def __init__(
@@ -62,3 +64,19 @@ class ColisServiceImpl(ColisService):
     def historique(self, colis_id: int) -> list[HistoriqueRead]:
         self._recuperer(colis_id)
         return mapper.historique_to_read_list(self.repo.lister_historique(colis_id))
+    
+    def affecter(self, colis_id: int, id_livreur: int) -> ColisRead:
+        colis = self._recuperer(colis_id)
+        livreur = self.livreur_service.obtenir(id_livreur)  # 404 si absent
+        if colis.statut not in STATUTS_AFFECTABLES:
+            raise AffectationImpossible(f"Statut {colis.statut.value} : affectation impossible")
+        if livreur.id_zone != colis.id_zone:
+            raise AffectationImpossible("Le livreur n'est pas dans la zone du colis")
+        try:
+            colis.id_livreur = id_livreur
+            self._ajouter_historique(colis, colis.statut, f"Affecté au livreur {id_livreur}")
+            self.repo.commit()
+        except Exception:
+            self.repo.rollback()
+            raise
+        return mapper.to_read(colis)

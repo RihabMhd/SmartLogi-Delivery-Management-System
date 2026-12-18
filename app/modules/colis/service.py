@@ -12,3 +12,6 @@ class ColisService(ABC):
 
     @abstractmethod
     def historique(self, colis_id: int) -> list[HistoriqueRead]: ...
+    
+    @abstractmethod
+    def affecter(self, colis_id: int, id_livreur: int) -> ColisRead: ...

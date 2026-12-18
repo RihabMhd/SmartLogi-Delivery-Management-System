@@ -4,14 +4,20 @@ from datetime import datetime
 from app.modules.clients.service import ClientService
 from app.modules.colis import mapper
 from app.modules.colis.enums import StatutColis
-from app.modules.colis.exceptions import ColisIntrouvable
+from app.modules.colis.exceptions import (
+    AffectationImpossible,
+    ColisIntrouvable,
+    LivreurNonAssigne,
+    TransitionInvalide,
+)
 from app.modules.colis.models import Colis, HistoriqueLivraison
 from app.modules.colis.repository import ColisRepository
-from app.modules.colis.schemas import ColisCreate, ColisRead, HistoriqueRead
+from app.modules.colis.schemas import ColisChangerStatut, ColisCreate, ColisRead, HistoriqueRead
 from app.modules.colis.service import ColisService
+from app.modules.colis.transitions import TRANSITIONS
 from app.modules.destinataires.service import DestinataireService
+from app.modules.livreurs.service import LivreurService
 from app.modules.zones.service import ZoneService
-from app.modules.livreurs.service import LivreurService, AffectationImpossible
 
 STATUTS_AFFECTABLES = {StatutColis.CREE, StatutColis.COLLECTE, StatutColis.ENSTOCK}
 
@@ -80,3 +86,26 @@ class ColisServiceImpl(ColisService):
             self.repo.rollback()
             raise
         return mapper.to_read(colis)
+    
+    def changer_statut(self, colis_id: int, data: ColisChangerStatut) -> ColisRead:
+        colis = self._recuperer(colis_id)
+        if colis.id_livreur is None or colis.id_livreur != data.id_livreur:
+            raise LivreurNonAssigne()
+        if TRANSITIONS.get(colis.statut) != data.statut:
+            raise TransitionInvalide(colis.statut, data.statut)
+        try:
+            colis.statut = data.statut
+            self._ajouter_historique(colis, data.statut, data.commentaire)
+            self.repo.commit()
+        except Exception:
+            self.repo.rollback()
+            raise
+        return mapper.to_read(colis)
+
+    def lister_par_client(self, client_id: int) -> list[ColisRead]:
+        self.client_service.obtenir(client_id)  # 404 si inconnu (fix C)
+        return mapper.to_read_list(self.repo.lister_par_client(client_id))
+
+    def lister_par_livreur(self, livreur_id: int) -> list[ColisRead]:
+        self.livreur_service.obtenir(livreur_id)  # 404 si inconnu (fix C)
+        return mapper.to_read_list(self.repo.lister_par_livreur(livreur_id))

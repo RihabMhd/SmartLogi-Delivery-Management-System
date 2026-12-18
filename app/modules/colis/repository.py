@@ -21,3 +21,9 @@ class ColisRepository(ABC):
 
     @abstractmethod
     def rollback(self) -> None: ...
+    
+    @abstractmethod
+    def lister_par_client(self, client_id: int) -> list[Colis]: ...
+    
+    @abstractmethod
+    def lister_par_livreur(self, livreur_id: int) -> list[Colis]: ...

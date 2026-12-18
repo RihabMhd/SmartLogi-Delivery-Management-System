@@ -33,3 +33,9 @@ class SqlAlchemyColisRepository(ColisRepository):
 
     def rollback(self) -> None:
         self.db.rollback()
+        
+    def lister_par_client(self, client_id: int) -> list[Colis]:
+        return list(self.db.scalars(select(Colis).where(Colis.id_client_expediteur == client_id).order_by(Colis.id)).all())
+
+    def lister_par_livreur(self, livreur_id: int) -> list[Colis]:
+        return list(self.db.scalars(select(Colis).where(Colis.id_livreur == livreur_id).order_by(Colis.id)).all())

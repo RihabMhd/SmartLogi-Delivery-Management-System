@@ -41,3 +41,8 @@ class HistoriqueRead(BaseModel):
     
 class ColisAffecter(BaseModel):
     id_livreur: int = Field(..., ge=1, le=2_147_483_647)
+    
+class ColisChangerStatut(BaseModel):
+    id_livreur: int = Field(..., ge=1, le=2_147_483_647)
+    statut: StatutColis
+    commentaire: str | None = None

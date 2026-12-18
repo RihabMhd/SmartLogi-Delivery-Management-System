@@ -9,3 +9,8 @@ class ClientIntrouvable(NotFoundException):
 class EmailDejaUtilise(ConflictException):
     def __init__(self, email: str):
         super().__init__(f"L'email {email} est déjà utilisé")
+
+
+class SuppressionImpossible(ConflictException):
+    def __init__(self, message: str):
+        super().__init__(message)

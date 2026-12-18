@@ -21,3 +21,7 @@ class ClientRepository(ABC):
 
     @abstractmethod
     def supprimer(self, client: ClientExpediteur) -> None: ...
+
+
+    @abstractmethod
+    def a_des_colis(self, client_id: int) -> bool: ...

@@ -1,3 +1,4 @@
+from app.modules.colis.models import Colis
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
@@ -54,3 +55,6 @@ class SqlAlchemyClientRepository(ClientRepository):
     def supprimer(self, client: ClientExpediteur) -> None:
         self.db.delete(client)
         self.db.commit()
+
+    def a_des_colis(self, client_id: int) -> bool:
+        return self.db.scalar(select(Colis.id).where(Colis.id_client_expediteur == client_id).limit(1)) is not None

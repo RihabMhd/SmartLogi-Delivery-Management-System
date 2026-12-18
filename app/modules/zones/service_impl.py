@@ -1,7 +1,7 @@
 from app.modules.zones.service import ZoneService
 from app.modules.zones.repository import ZoneRepository
 from app.modules.zones import mapper
-from app.modules.zones.exceptions import ZoneIntrouvable, CodePostalDejaUtilise
+from app.modules.zones.exceptions import ZoneIntrouvable, CodePostalDejaUtilise, SuppressionImpossible
 from app.modules.zones.schemas import ZoneCreate, ZoneUpdate, ZoneRead
 
 class ZoneServiceImpl(ZoneService):
@@ -30,6 +30,8 @@ class ZoneServiceImpl(ZoneService):
         zone = self.repo.chercher_par_id(zone_id)
         if zone is None:
             raise ZoneIntrouvable(zone_id)
+        if self.repo.a_des_colis(zone_id) or self.repo.a_des_livreurs(zone_id):
+            raise SuppressionImpossible("Zone liée à des colis ou à des livreurs")
         self.repo.supprimer(zone)
         
     def modifier(self, zone_id: int, data: ZoneUpdate) -> ZoneRead:

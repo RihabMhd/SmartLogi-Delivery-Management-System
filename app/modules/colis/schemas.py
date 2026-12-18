@@ -28,6 +28,7 @@ class ColisRead(BaseModel):
     id_destinataire: int
     id_zone: int
     id_livreur: int | None
+    chemin_preuve_livraison: str | None = None
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -46,3 +47,25 @@ class ColisChangerStatut(BaseModel):
     id_livreur: int = Field(..., ge=1, le=2_147_483_647)
     statut: StatutColis
     commentaire: str | None = None
+
+
+class ColisUpdate(BaseModel):
+    description: str | None = None
+    poids: float | None = Field(default=None, gt=0)
+    priorite: PrioriteColis | None = None
+    ville_destination: str | None = Field(default=None, min_length=1, max_length=100)
+    id_zone: int | None = Field(default=None, ge=1, le=2_147_483_647)
+
+
+class EtapeSuivi(BaseModel):
+    statut: StatutColis
+    date_changement: datetime
+    model_config = ConfigDict(from_attributes=True)
+
+
+class SuiviRead(BaseModel):
+    numero_suivi: str
+    statut: StatutColis
+    ville_destination: str
+    date_creation: datetime
+    etapes: list[EtapeSuivi]

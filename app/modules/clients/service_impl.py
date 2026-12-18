@@ -1,5 +1,5 @@
 from app.modules.clients import mapper
-from app.modules.clients.exceptions import ClientIntrouvable, EmailDejaUtilise
+from app.modules.clients.exceptions import ClientIntrouvable, EmailDejaUtilise, SuppressionImpossible
 from app.modules.clients.models import ClientExpediteur
 from app.modules.clients.repository import ClientRepository
 from app.modules.clients.schemas import ClientCreate, ClientRead, ClientUpdate
@@ -40,4 +40,7 @@ class ClientServiceImpl(ClientService):
         return mapper.to_read(client)
 
     def supprimer(self, client_id: int) -> None:
-        self.repo.supprimer(self._recuperer(client_id))
+        client = self._recuperer(client_id)
+        if self.repo.a_des_colis(client_id):
+            raise SuppressionImpossible("Client lié à des colis")
+        self.repo.supprimer(client)

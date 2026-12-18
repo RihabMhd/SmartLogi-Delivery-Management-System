@@ -1,3 +1,5 @@
+from app.modules.colis.enums import StatutColis
+from app.modules.colis.models import Colis
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
@@ -50,3 +52,10 @@ class SqlAlchemyLivreurRepository(LivreurRepository):
     def supprimer(self, livreur: Livreur) -> None:
         self.db.delete(livreur)
         self.db.commit()
+
+    def a_des_colis(self, livreur_id: int) -> bool:
+        return self.db.scalar(select(Colis.id).where(Colis.id_livreur == livreur_id).limit(1)) is not None
+
+    def a_colis_non_livres(self, livreur_id: int) -> bool:
+        requete = select(Colis.id).where(Colis.id_livreur == livreur_id, Colis.statut != StatutColis.LIVRE).limit(1)
+        return self.db.scalar(requete) is not None

@@ -1,5 +1,5 @@
 from app.modules.colis.models import Colis, HistoriqueLivraison
-from app.modules.colis.schemas import ColisCreate, ColisRead, HistoriqueRead
+from app.modules.colis.schemas import ColisCreate, ColisRead, ColisUpdate, HistoriqueRead
 
 
 def to_read(colis: Colis) -> ColisRead:
@@ -16,3 +16,9 @@ def to_model(data: ColisCreate, numero_suivi: str) -> Colis:
 
 def historique_to_read_list(lignes: list[HistoriqueLivraison]) -> list[HistoriqueRead]:
     return [HistoriqueRead.model_validate(l) for l in lignes]
+
+
+def apply_update(colis: Colis, data: ColisUpdate) -> Colis:
+    for champ, valeur in data.model_dump(exclude_none=True).items():
+        setattr(colis, champ, valeur)
+    return colis

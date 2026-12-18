@@ -1,5 +1,5 @@
 from app.modules.destinataires import mapper
-from app.modules.destinataires.exceptions import DestinataireIntrouvable
+from app.modules.destinataires.exceptions import DestinataireIntrouvable, SuppressionImpossible
 from app.modules.destinataires.models import Destinataire
 from app.modules.destinataires.repository import DestinataireRepository
 from app.modules.destinataires.schemas import DestinataireCreate, DestinataireRead, DestinataireUpdate
@@ -32,4 +32,7 @@ class DestinataireServiceImpl(DestinataireService):
         return mapper.to_read(self.repo.modifier(d))
 
     def supprimer(self, destinataire_id: int) -> None:
-        self.repo.supprimer(self._recuperer(destinataire_id))
+        d = self._recuperer(destinataire_id)
+        if self.repo.a_des_colis(destinataire_id):
+            raise SuppressionImpossible("Destinataire lié à des colis")
+        self.repo.supprimer(d)

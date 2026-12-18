@@ -18,3 +18,7 @@ class DestinataireRepository(ABC):
 
     @abstractmethod
     def supprimer(self, destinataire: Destinataire) -> None: ...
+
+
+    @abstractmethod
+    def a_des_colis(self, destinataire_id: int) -> bool: ...

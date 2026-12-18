@@ -26,3 +26,10 @@ class ZoneRepository(ABC):
     @abstractmethod
     def supprimer(self, zone: Zone) -> None:
         pass
+
+
+    @abstractmethod
+    def a_des_colis(self, zone_id: int) -> bool: ...
+
+    @abstractmethod
+    def a_des_livreurs(self, zone_id: int) -> bool: ...

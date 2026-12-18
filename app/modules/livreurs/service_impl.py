@@ -1,5 +1,5 @@
 from app.modules.livreurs import mapper
-from app.modules.livreurs.exceptions import LivreurIntrouvable
+from app.modules.livreurs.exceptions import LivreurIntrouvable, SuppressionImpossible, ZoneVerrouillee
 from app.modules.livreurs.models import Livreur
 from app.modules.livreurs.repository import LivreurRepository
 from app.modules.livreurs.schemas import LivreurCreate, LivreurRead, LivreurUpdate
@@ -32,10 +32,15 @@ class LivreurServiceImpl(LivreurService):
 
     def modifier(self, livreur_id: int, data: LivreurUpdate) -> LivreurRead:
         livreur = self._recuperer(livreur_id)
-        if data.id_zone is not None:
+        if data.id_zone is not None and data.id_zone != livreur.id_zone:
             self.zone_service.obtenir(data.id_zone)
+            if self.repo.a_colis_non_livres(livreur_id):
+                raise ZoneVerrouillee()
         mapper.apply_update(livreur, data)
         return mapper.to_read(self.repo.modifier(livreur))
 
     def supprimer(self, livreur_id: int) -> None:
-        self.repo.supprimer(self._recuperer(livreur_id))
+        livreur = self._recuperer(livreur_id)
+        if self.repo.a_des_colis(livreur_id):
+            raise SuppressionImpossible("Livreur lié à des colis")
+        self.repo.supprimer(livreur)

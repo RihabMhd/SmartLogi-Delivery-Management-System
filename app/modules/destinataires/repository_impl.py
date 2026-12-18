@@ -1,3 +1,4 @@
+from app.modules.colis.models import Colis
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
@@ -50,3 +51,6 @@ class SqlAlchemyDestinataireRepository(DestinataireRepository):
     def supprimer(self, destinataire: Destinataire) -> None:
         self.db.delete(destinataire)
         self.db.commit()
+
+    def a_des_colis(self, destinataire_id: int) -> bool:
+        return self.db.scalar(select(Colis.id).where(Colis.id_destinataire == destinataire_id).limit(1)) is not None

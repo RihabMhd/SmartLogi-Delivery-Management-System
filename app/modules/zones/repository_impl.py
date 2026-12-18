@@ -1,6 +1,8 @@
+from app.modules.livreurs.models import Livreur
 from app.modules.zones.repository import ZoneRepository
 from app.modules.zones.models import Zone
 from sqlalchemy.orm import Session
+from app.modules.colis.models import Colis
 from sqlalchemy import select, or_, func
 
 COLONNES_TRI = {
@@ -45,4 +47,9 @@ class SqlAlchemyZoneRepository(ZoneRepository):
     def supprimer(self,zone: Zone) -> None:
         self.db.delete(zone)
         self.db.commit()
-        
+
+    def a_des_colis(self, zone_id: int) -> bool:
+        return self.db.scalar(select(Colis.id).where(Colis.id_zone == zone_id).limit(1)) is not None
+
+    def a_des_livreurs(self, zone_id: int) -> bool:
+        return self.db.scalar(select(Livreur.id).where(Livreur.id_zone == zone_id).limit(1)) is not None

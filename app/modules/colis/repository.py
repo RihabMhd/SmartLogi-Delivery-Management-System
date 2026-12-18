@@ -27,3 +27,13 @@ class ColisRepository(ABC):
     
     @abstractmethod
     def lister_par_livreur(self, livreur_id: int) -> list[Colis]: ...
+
+
+    @abstractmethod
+    def lister(self, statut, id_zone, ville, priorite, id_livreur, q, page, size, sort) -> tuple[list[Colis], int]: ...
+
+    @abstractmethod
+    def chercher_par_numero(self, numero: str) -> Colis | None: ...
+
+    @abstractmethod
+    def supprimer(self, colis: Colis) -> None: ...

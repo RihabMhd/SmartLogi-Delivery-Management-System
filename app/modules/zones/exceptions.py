@@ -8,3 +8,8 @@ class ZoneIntrouvable(NotFoundException):
 class CodePostalDejaUtilise(ConflictException):
     def __init__(self, code_postal: str):
         super().__init__(f"Le code postal {code_postal} est déjà utilisé")
+
+
+class SuppressionImpossible(ConflictException):
+    def __init__(self, message: str):
+        super().__init__(message)

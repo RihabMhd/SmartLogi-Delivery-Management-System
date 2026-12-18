@@ -15,6 +15,6 @@ def to_model(data: LivreurCreate) -> Livreur:
 
 
 def apply_update(livreur: Livreur, data: LivreurUpdate) -> Livreur:
-    for field, value in data.model_dump(exclude_unset=True).items():
+    for field, value in data.model_dump(exclude_none=True).items():
         setattr(livreur, field, value)
     return livreur

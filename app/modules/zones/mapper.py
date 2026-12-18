@@ -15,6 +15,6 @@ def to_model(data: ZoneCreate) -> Zone:
 
 
 def apply_update(zone: Zone, data: ZoneUpdate) -> Zone:
-    for field, value in data.model_dump(exclude_unset=True).items():
+    for field, value in data.model_dump(exclude_none=True).items():
         setattr(zone, field, value)
     return zone

@@ -15,6 +15,6 @@ def to_model(data: DestinataireCreate) -> Destinataire:
 
 
 def apply_update(d: Destinataire, data: DestinataireUpdate) -> Destinataire:
-    for field, value in data.model_dump(exclude_unset=True).items():
+    for field, value in data.model_dump(exclude_none=True).items():
         setattr(d, field, value)
     return d

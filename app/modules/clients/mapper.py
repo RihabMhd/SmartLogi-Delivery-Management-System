@@ -15,6 +15,6 @@ def to_model(data: ClientCreate) -> ClientExpediteur:
 
 
 def apply_update(client: ClientExpediteur, data: ClientUpdate) -> ClientExpediteur:
-    for field, value in data.model_dump(exclude_unset=True).items():
+    for field, value in data.model_dump(exclude_none=True).items():
         setattr(client, field, value)
     return client

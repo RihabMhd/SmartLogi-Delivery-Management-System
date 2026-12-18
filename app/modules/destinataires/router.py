@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Path, Query, status
 
 from app.core.pagination import Page, PaginationParams, creer_page
 from app.modules.destinataires.dependencies import get_destinataire_service
@@ -6,6 +6,7 @@ from app.modules.destinataires.schemas import DestinataireCreate, DestinataireRe
 from app.modules.destinataires.service import DestinataireService
 
 router = APIRouter(prefix="/destinataires", tags=["Destinataires"])
+ID = Path(..., ge=1, le=2_147_483_647)
 
 
 @router.get("", response_model=Page[DestinataireRead])
@@ -19,7 +20,7 @@ def lister_destinataires(
 
 
 @router.get("/{destinataire_id}", response_model=DestinataireRead)
-def obtenir_destinataire(destinataire_id: int, service: DestinataireService = Depends(get_destinataire_service)):
+def obtenir_destinataire(destinataire_id: int = ID, service: DestinataireService = Depends(get_destinataire_service)):
     return service.obtenir(destinataire_id)
 
 
@@ -29,10 +30,10 @@ def creer_destinataire(data: DestinataireCreate, service: DestinataireService = 
 
 
 @router.patch("/{destinataire_id}", response_model=DestinataireRead)
-def modifier_destinataire(destinataire_id: int, data: DestinataireUpdate, service: DestinataireService = Depends(get_destinataire_service)):
+def modifier_destinataire(data: DestinataireUpdate, destinataire_id: int = ID, service: DestinataireService = Depends(get_destinataire_service)):
     return service.modifier(destinataire_id, data)
 
 
 @router.delete("/{destinataire_id}", status_code=status.HTTP_204_NO_CONTENT)
-def supprimer_destinataire(destinataire_id: int, service: DestinataireService = Depends(get_destinataire_service)):
+def supprimer_destinataire(destinataire_id: int = ID, service: DestinataireService = Depends(get_destinataire_service)):
     service.supprimer(destinataire_id)

@@ -1,11 +1,12 @@
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Path, Query, status
 
+from app.core.pagination import Page, PaginationParams, creer_page
 from app.modules.zones.dependencies import get_zone_service
 from app.modules.zones.schemas import ZoneCreate, ZoneRead, ZoneUpdate
 from app.modules.zones.service import ZoneService
-from app.core.pagination import Page, PaginationParams, creer_page
 
 router = APIRouter(prefix="/zones", tags=["Zones"])
+ID = Path(..., ge=1, le=2_147_483_647)
 
 
 @router.get("", response_model=Page[ZoneRead])
@@ -19,7 +20,7 @@ def lister_zones(
 
 
 @router.get("/{zone_id}", response_model=ZoneRead)
-def obtenir_zone(zone_id: int, service: ZoneService = Depends(get_zone_service)):
+def obtenir_zone(zone_id: int = ID, service: ZoneService = Depends(get_zone_service)):
     return service.obtenir(zone_id)
 
 
@@ -29,10 +30,10 @@ def creer_zone(data: ZoneCreate, service: ZoneService = Depends(get_zone_service
 
 
 @router.patch("/{zone_id}", response_model=ZoneRead)
-def modifier_zone(zone_id: int, data: ZoneUpdate, service: ZoneService = Depends(get_zone_service)):
+def modifier_zone(data: ZoneUpdate, zone_id: int = ID, service: ZoneService = Depends(get_zone_service)):
     return service.modifier(zone_id, data)
 
 
 @router.delete("/{zone_id}", status_code=status.HTTP_204_NO_CONTENT)
-def supprimer_zone(zone_id: int, service: ZoneService = Depends(get_zone_service)):
+def supprimer_zone(zone_id: int = ID, service: ZoneService = Depends(get_zone_service)):
     service.supprimer(zone_id)

@@ -34,3 +34,11 @@ class BusinessRuleException(SDMSException):
 
     def __init__(self, message: str = "Business rule violated"):
         super().__init__(message)
+
+class UnauthorizedException(SDMSException):
+    """401 : on ne sait pas qui vous êtes (identifiants faux, jeton absent/invalide/expiré)."""
+
+    status_code = 401
+
+    def __init__(self, message: str = "Authentification requise"):
+        super().__init__(message)

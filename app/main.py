@@ -8,6 +8,7 @@ from app.modules.destinataires.router import router as destinataires_router
 from app.modules.livreurs.router import router as livreurs_router
 from app.modules.colis.router import router as colis_router
 from app.modules.colis.router_suivi import router as suivi_router
+from app.modules.auth.router import router as auth_router
 
 
 setup_logging()
@@ -15,6 +16,7 @@ app = FastAPI(title="SmartLogi DMS")
 register_exception_handlers(app)
 
 
+app.include_router(auth_router)
 app.include_router(zones_router)
 app.include_router(clients_router)
 app.include_router(destinataires_router)

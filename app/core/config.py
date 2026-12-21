@@ -8,6 +8,10 @@ class Settings(BaseSettings) :
     DB_PASSWORD: str
     APP_ENV: str = "dev"
     LOG_LEVEL: str = "INFO"
+
+    # JWT : pas de valeur par défaut pour la clé -> sans elle, l'application refuse de démarrer
+    JWT_SECRET_KEY: str
+    JWT_EXPIRE_MINUTES: int = 60
     
     #load variables from .env and ignore any extra ones not declared here
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")

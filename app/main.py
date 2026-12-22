@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from app.core.logging import setup_logging
 from app.core.exception_handlers import register_exception_handlers
 import app.models  
@@ -9,7 +9,7 @@ from app.modules.livreurs.router import router as livreurs_router
 from app.modules.colis.router import router as colis_router
 from app.modules.colis.router_suivi import router as suivi_router
 from app.modules.auth.router import router as auth_router
-
+from app.modules.auth.dependencies import get_gestionnaire
 
 setup_logging()
 app = FastAPI(title="SmartLogi DMS")
@@ -18,9 +18,9 @@ register_exception_handlers(app)
 
 app.include_router(auth_router)
 app.include_router(zones_router)
-app.include_router(clients_router)
+app.include_router(clients_router, dependencies=[Depends(get_gestionnaire)])
 app.include_router(destinataires_router)
-app.include_router(livreurs_router)
+app.include_router(livreurs_router, dependencies=[Depends(get_gestionnaire)])
 app.include_router(colis_router)
 app.include_router(suivi_router)
 

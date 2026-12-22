@@ -69,3 +69,16 @@ class SuiviRead(BaseModel):
     ville_destination: str
     date_creation: datetime
     etapes: list[EtapeSuivi]
+
+class ColisCreateClient(BaseModel):
+    description: str | None = None
+    poids: float = Field(..., gt=0)
+    priorite: PrioriteColis = PrioriteColis.NORMALE
+    ville_destination: str = Field(..., min_length=1, max_length=100)
+    id_destinataire: int = Field(..., ge=1)
+    id_zone: int = Field(..., ge=1)
+    
+class ColisChangerStatutLivreur(BaseModel):
+    statut: StatutColis
+    commentaire: str | None = None
+    

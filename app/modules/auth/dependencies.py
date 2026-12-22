@@ -1,4 +1,4 @@
-from fastapi import Depends
+from fastapi import Depends, Path
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
@@ -39,4 +39,25 @@ def get_utilisateur_connecte(token: str | None = Depends(oauth2_scheme), db: Ses
 def get_gestionnaire(utilisateur: Utilisateur = Depends(get_utilisateur_connecte)) -> Utilisateur:
     if utilisateur.role != RoleUtilisateur.GESTIONNAIRE:
         raise ForbiddenException("Réservé aux gestionnaires")
+    return utilisateur
+
+def get_livreur_proprietaire(livreur_id: int = Path(..., ge=1, le=2_147_483_647), utilisateur: Utilisateur = Depends(get_utilisateur_connecte),
+) -> Utilisateur:
+    if utilisateur.role != RoleUtilisateur.LIVREUR:
+        raise ForbiddenException("Réservé aux livreurs")
+    if utilisateur.id_livreur != livreur_id:
+        raise ForbiddenException("Vous ne pouvez agir que sur votre propre fiche")
+    return utilisateur
+
+def get_client_proprietaire(client_id: int = Path(..., ge=1, le=2_147_483_647), utilisateur: Utilisateur = Depends(get_utilisateur_connecte),
+) -> Utilisateur:
+    if utilisateur.role != RoleUtilisateur.CLIENT:
+        raise ForbiddenException("Réservé aux clients")
+    if utilisateur.id_client_expediteur != client_id:
+        raise ForbiddenException("Vous ne pouvez agir que sur votre propre fiche")
+    return utilisateur
+
+def get_gestionnaire_ou_client(utilisateur: Utilisateur = Depends(get_utilisateur_connecte)) -> Utilisateur:
+    if utilisateur.role not in (RoleUtilisateur.CLIENT, RoleUtilisateur.GESTIONNAIRE):
+        raise ForbiddenException("Réservé aux gestionnaires et aux clients")
     return utilisateur

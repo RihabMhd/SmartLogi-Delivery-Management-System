@@ -41,6 +41,8 @@ class ClientServiceImpl(ClientService):
 
     def supprimer(self, client_id: int) -> None:
         client = self._recuperer(client_id)
+        if client.compte is not None:
+            raise SuppressionImpossible("Client lié à un compte : supprimez d'abord le compte")
         if self.repo.a_des_colis(client_id):
             raise SuppressionImpossible("Client lié à des colis")
         self.repo.supprimer(client)

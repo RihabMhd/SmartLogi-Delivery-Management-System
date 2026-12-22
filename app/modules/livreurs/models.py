@@ -13,3 +13,5 @@ class Livreur(Base):
     id_zone = Column(Integer, ForeignKey("zones.id"), nullable=False)
     zone = relationship("Zone", back_populates="livreurs")
     colis = relationship("Colis", back_populates="livreur")
+    # Compte de connexion lié à cette fiche (0 ou 1). Une relation ne change pas la base.
+    compte = relationship("Utilisateur", uselist=False)

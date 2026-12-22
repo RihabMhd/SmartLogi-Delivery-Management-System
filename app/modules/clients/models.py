@@ -11,4 +11,5 @@ class ClientExpediteur(Base):
     email = Column(String(150), nullable=False, unique=True)
     telephone = Column(String(20), nullable=False)
     adresse = Column(String(255), nullable=False)
-    colis = relationship("Colis", back_populates="client_expediteur") # One client has many parcels;
+    colis = relationship("Colis", back_populates="client_expediteur")
+    compte = relationship("Utilisateur", uselist=False)  # compte de connexion lié (0 ou 1) # One client has many parcels;

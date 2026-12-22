@@ -39,8 +39,13 @@ class LivreurServiceImpl(LivreurService):
         mapper.apply_update(livreur, data)
         return mapper.to_read(self.repo.modifier(livreur))
 
+    def a_colis_non_livres(self, livreur_id: int) -> bool:
+        return self.repo.a_colis_non_livres(livreur_id)
+
     def supprimer(self, livreur_id: int) -> None:
         livreur = self._recuperer(livreur_id)
+        if livreur.compte is not None:
+            raise SuppressionImpossible("Livreur lié à un compte : supprimez d'abord le compte")
         if self.repo.a_des_colis(livreur_id):
             raise SuppressionImpossible("Livreur lié à des colis")
         self.repo.supprimer(livreur)

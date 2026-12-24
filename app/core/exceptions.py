@@ -42,3 +42,8 @@ class UnauthorizedException(SDMSException):
 
     def __init__(self, message: str = "Authentification requise"):
         super().__init__(message)
+
+class ServiceIndisponibleException(SDMSException):
+    status_code = 503
+    def __init__(self, message = "Service indisponible"):
+        super().__init__(message)

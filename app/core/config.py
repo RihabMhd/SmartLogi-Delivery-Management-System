@@ -13,6 +13,11 @@ class Settings(BaseSettings) :
     JWT_SECRET_KEY: str
     JWT_EXPIRE_MINUTES: int = 60
     
+    #GROQ PARAMETERS
+    GROQ_API_KEY: str = ""
+    GROQ_MODEL: str = "openai/gpt-oss-20b"
+    GROQ_TIMEOUT_SECONDS: int = 15
+    
     #load variables from .env and ignore any extra ones not declared here
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     

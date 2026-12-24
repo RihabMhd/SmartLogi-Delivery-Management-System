@@ -207,6 +207,7 @@ class ColisServiceImpl(ColisService):
         return SuiviRead(
             numero_suivi=colis.numero_suivi,
             statut=colis.statut,
+            priorite=colis.priorite,
             ville_destination=colis.ville_destination,
             date_creation=colis.date_creation,
             etapes=etapes,

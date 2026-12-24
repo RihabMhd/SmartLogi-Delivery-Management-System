@@ -13,6 +13,7 @@ from app.modules.utilisateurs.router import router as utilisateurs_router
 from app.modules.auth.dependencies import get_gestionnaire, get_livreur_proprietaire, get_client_proprietaire
 from app.modules.colis.router_client import router as colis_client_router
 from app.modules.colis.router_livreur import router as colis_livreur_router
+from app.modules.chatbot.router import router as chatbot_router
 
 setup_logging()
 
@@ -30,7 +31,7 @@ app.include_router(colis_router, dependencies=[Depends(get_gestionnaire)])
 app.include_router(colis_client_router, dependencies=[Depends(get_client_proprietaire)])
 app.include_router(colis_livreur_router, dependencies=[Depends(get_livreur_proprietaire)])
 app.include_router(suivi_router)
-
+app.include_router(chatbot_router)
 
 
 

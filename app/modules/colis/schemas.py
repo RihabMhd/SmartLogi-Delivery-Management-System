@@ -66,6 +66,7 @@ class EtapeSuivi(BaseModel):
 class SuiviRead(BaseModel):
     numero_suivi: str
     statut: StatutColis
+    priorite: PrioriteColis
     ville_destination: str
     date_creation: datetime
     etapes: list[EtapeSuivi]
